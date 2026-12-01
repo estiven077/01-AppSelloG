@@ -7,6 +7,7 @@ import {
   ScrollView,
   SafeAreaView,
   StatusBar,
+  Platform,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext"; // 1. Importamos el hook de temas
@@ -26,14 +27,22 @@ export default function SobreNosotros() {
   const textLight = isDark ? "#FFFFFF" : colors.textLight;
   const textMuted = isDark ? "#94a3b8" : colors.textMuted;
 
+  // Respiro superior para que el Navbar no quede pegado arriba
+  const topSpace = Platform.OS === "android"
+    ? Math.max(StatusBar.currentHeight || 24, 24)
+    : 12;
+
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: currentBg }]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: currentBg, paddingTop: 0 }]}>
       <StatusBar
         barStyle={isDark ? "light-content" : "dark-content"}
-        backgroundColor={currentBg}
+        backgroundColor={colors.navbar || currentBg}
+        translucent={false}
       />
 
-      <Navbar unreadNotifications={2} />
+      <View style={{ backgroundColor: colors.navbar || currentBg, paddingTop: topSpace }}>
+        <Navbar unreadNotifications={2} />
+      </View>
 
       <ScrollView
         showsVerticalScrollIndicator={false}

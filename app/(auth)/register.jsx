@@ -1,4 +1,6 @@
+
 import React, { useState } from 'react';
+
 import {
   View,
   Text,
@@ -10,28 +12,26 @@ import {
   ScrollView,
   StatusBar,
   Alert,
-  Dimensions,
+  useWindowDimensions,
 } from 'react-native';
 
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import Svg, { Path } from 'react-native-svg';
 import { Picker } from '@react-native-picker/picker';
+import { LinearGradient } from 'expo-linear-gradient';
 
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
+
 import { useTheme } from '../../context/ThemeContext';
-import styles from '../../styles/auth/Registrer';   // Estilos de Registro
+import styles from '../../styles/auth/Registrer';
 
-const { width } = Dimensions.get('window');
-
-// VALIDACIÓN CON YUP
+// VALIDACIONES
 
 const validationSchema = Yup.object().shape({
   rol: Yup.string().required('Selecciona un rol'),
 
-  // ---------------- USUARIO ----------------
   tipoDocumento: Yup.string().when('rol', {
     is: 'usuario',
     then: (schema) => schema.required('Selecciona el tipo de documento'),
@@ -57,7 +57,6 @@ const validationSchema = Yup.object().shape({
     otherwise: (schema) => schema.notRequired(),
   }),
 
-  // ---------------- FUNDACIÓN ----------------
   nombreFundacion: Yup.string().when('rol', {
     is: 'fundacion',
     then: (schema) =>
@@ -95,7 +94,6 @@ const validationSchema = Yup.object().shape({
     otherwise: (schema) => schema.notRequired(),
   }),
 
-  // ---------------- COMUNES ----------------
   email: Yup.string()
     .email('Correo electrónico inválido')
     .required('El correo electrónico es obligatorio'),
@@ -114,77 +112,122 @@ const validationSchema = Yup.object().shape({
   ),
 });
 
-// ======================================================
-// COMPONENTES REUTILIZABLES
-// IMPORTANTE: deben estar FUERA de Register. Si se definen dentro,
-// se recrean en cada tecla y el TextInput pierde el foco.
-// ======================================================
 
-function Field({ formik, tema, name, label, icon, placeholder, ...inputProps }) {
+// CAMPO REUTILIZABLE
+
+function Field({
+  formik,
+  tema,
+  name,
+  label,
+  icon,
+  placeholder,
+  ...inputProps
+}) {
+  const [focused, setFocused] = useState(false);
+
   const hasError = formik.touched[name] && formik.errors[name];
 
   return (
     <View style={styles.group}>
-      <Text style={[styles.label, { color: tema.cardSubtext }]}>{label}</Text>
+      <Text style={[styles.label, { color: tema.cardSubtext }]}>
+        {label}
+      </Text>
 
       <View
         style={[
           styles.inputContainer,
-          { backgroundColor: tema.inputBg, borderColor: tema.inputBorder },
-          hasError && styles.inputError,
+          {
+            backgroundColor: tema.inputBg,
+            borderColor: hasError
+              ? '#EF4444'
+              : focused
+                ? tema.primaryColor
+                : tema.inputBorder,
+          },
         ]}
       >
         <Ionicons
           name={icon}
           size={20}
-          color={tema.primaryColor}
+          color={focused ? tema.primaryColor : tema.cardSubtext}
           style={styles.inputIcon}
         />
 
         <TextInput
           style={[styles.inputWithIcon, { color: tema.cardText }]}
           placeholder={placeholder}
-          placeholderTextColor={tema.cardSubtext}
+          placeholderTextColor={tema.placeholder}
           value={formik.values[name]}
           onChangeText={formik.handleChange(name)}
-          onBlur={formik.handleBlur(name)}
+          onFocus={() => setFocused(true)}
+          onBlur={() => {
+            setFocused(false);
+            formik.setFieldTouched(name, true);
+          }}
           {...inputProps}
         />
       </View>
 
-      {hasError && <Text style={styles.error}>{formik.errors[name]}</Text>}
+      {hasError && (
+        <Text style={styles.error}>{formik.errors[name]}</Text>
+      )}
     </View>
   );
 }
 
-function PasswordField({ formik, tema, name, label, placeholder }) {
+// ======================================================
+// CAMPO DE CONTRASEÑA
+// ======================================================
+
+function PasswordField({
+  formik,
+  tema,
+  name,
+  label,
+  placeholder,
+}) {
   const [visible, setVisible] = useState(false);
+  const [focused, setFocused] = useState(false);
+
   const hasError = formik.touched[name] && formik.errors[name];
 
   return (
     <View style={styles.group}>
-      <Text style={[styles.label, { color: tema.cardSubtext }]}>{label}</Text>
+      <Text style={[styles.label, { color: tema.cardSubtext }]}>
+        {label}
+      </Text>
 
       <View
         style={[
           styles.passwordContainer,
-          { backgroundColor: tema.inputBg, borderColor: tema.inputBorder },
-          hasError && styles.inputError,
+          {
+            backgroundColor: tema.inputBg,
+            borderColor: hasError
+              ? '#EF4444'
+              : focused
+                ? tema.primaryColor
+                : tema.inputBorder,
+          },
         ]}
       >
         <Ionicons
           name="lock-closed-outline"
           size={20}
-          color={tema.primaryColor}
+          color={focused ? tema.primaryColor : tema.cardSubtext}
         />
 
         <TextInput
           style={[styles.passwordInput, { color: tema.cardText }]}
           placeholder={placeholder}
-          placeholderTextColor={tema.cardSubtext}
+          placeholderTextColor={tema.placeholder}
           value={formik.values[name]}
           onChangeText={formik.handleChange(name)}
-          onBlur={formik.handleBlur(name)}
+          onFocus={() => setFocused(true)}
+          onBlur={() => {
+            setFocused(false);
+            formik.setFieldTouched(name, true);
+          }}
           secureTextEntry={!visible}
           autoCapitalize="none"
         />
@@ -192,87 +235,165 @@ function PasswordField({ formik, tema, name, label, placeholder }) {
         <TouchableOpacity onPress={() => setVisible(!visible)}>
           <Ionicons
             name={visible ? 'eye-off-outline' : 'eye-outline'}
-            size={21}
-            color={tema.primaryColor}
+            size={20}
+            color={tema.cardSubtext}
           />
         </TouchableOpacity>
       </View>
 
-      {hasError && <Text style={styles.error}>{formik.errors[name]}</Text>}
+      {hasError && (
+        <Text style={styles.error}>{formik.errors[name]}</Text>
+      )}
     </View>
   );
 }
 
-function RoleCard({ tema, icon, title, subtitle, selected, onPress }) {
+// ======================================================
+// TARJETAS DE ROLES
+// ======================================================
+
+function RoleCard({
+  tema,
+  icon,
+  title,
+  tag,
+  subtitle,
+  selected,
+  onPress,
+}) {
   return (
     <TouchableOpacity
       style={[
         styles.roleCard,
         {
-          backgroundColor: tema.isDark ? '#172033' : '#F9FAFB',
-          borderColor: tema.inputBorder,
-        },
-        selected && {
-          backgroundColor: tema.isDark ? 'rgba(139, 92, 246, 0.15)' : '#EDE9FE',
-          borderColor: tema.primaryColor,
+          backgroundColor: selected ? tema.selectedBg : tema.roleBg,
+          borderColor: selected ? tema.selectedBorder : tema.roleBorder,
         },
       ]}
       onPress={onPress}
-      activeOpacity={0.8}
+      activeOpacity={0.85}
     >
+      <View
+        style={[
+          styles.roleIcon,
+          {
+            backgroundColor: selected
+              ? tema.primaryColor
+              : tema.roleIconBg,
+          },
+        ]}
+      >
+        <Ionicons name={icon} size={23} color="#FFFFFF" />
+      </View>
+
+      <View style={styles.roleInfo}>
+        <View style={styles.roleHeading}>
+          <Text style={[styles.roleTitle, { color: tema.cardText }]}>
+            {title}
+          </Text>
+
+          <View style={styles.roleTag}>
+            <Text style={styles.roleTagText}>{tag}</Text>
+          </View>
+        </View>
+
+        <Text style={[styles.roleSubtitle, { color: tema.cardSubtext }]}>
+          {subtitle}
+        </Text>
+      </View>
+
       <Ionicons
-        name={icon}
-        size={28}
-        color={selected ? tema.primaryColor : tema.cardSubtext}
+        name={selected ? 'checkmark-circle' : 'ellipse-outline'}
+        size={19}
+        color={selected ? '#B9A4FF' : '#92899F'}
       />
-      <Text
-        style={[
-          styles.roleTitle,
-          { color: tema.cardSubtext },
-          selected && { color: tema.cardText },
-        ]}
-      >
-        {title}
-      </Text>
-      <Text
-        style={[
-          styles.roleSubtitle,
-          { color: tema.isDark ? '#94a3b8' : '#9CA3AF' },
-        ]}
-      >
-        {subtitle}
-      </Text>
     </TouchableOpacity>
   );
 }
 
+// ======================================================
 // COMPONENTE REGISTER
+// ======================================================
 
 export default function Register() {
   const router = useRouter();
   const { theme, colors } = useTheme();
 
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+
   const isDark = theme === 'dark';
 
-  // Variables dinámicas según el tema activo corregidas para modo claro y oscuro
-  const currentBg = isDark ? '#0F172A' : '#3B1578';
-  const cardBg = isDark ? '#1e293b' : '#FFFFFF';
-  const cardText = isDark ? '#FFFFFF' : '#1E1B4B';
-  const cardSubtext = isDark ? '#94a3b8' : '#6B7280';
-  const inputBg = isDark ? '#172033' : '#F9FAFB';
-  const inputBorder = isDark ? '#334155' : '#E5E7EB';
-  const primaryColor = colors.activePurple || '#8B5CF6';
+  // RESPONSIVE
+  const isSmallScreen = width < 360;
+  const isTablet = width >= 768;
 
-  // Colores que se pasan a los componentes de arriba
+  const horizontalPadding = isSmallScreen ? 15 : 20;
+
+  const headerHeight = Math.min(
+    310,
+    Math.max(205, height * 0.36)
+  );
+
+  const primaryColor = colors.activePurple || '#7045F5';
+
+  // COLORES
+  const currentBg = isDark ? '#111016' : '#F1F0F8';
+  const cardBg = isDark ? '#17151F' : '#FFFFFF';
+  const cardText = isDark ? '#F8FAFC' : '#1E1B4B';
+  const cardSubtext = isDark ? '#D1CEDB' : '#6B7280';
+
+  const inputBg = isDark ? '#211F29' : '#F9FAFB';
+  const inputBorder = isDark ? '#393543' : '#E5E7EB';
+
   const tema = {
     isDark,
     cardText,
     cardSubtext,
     inputBg,
     inputBorder,
+    placeholder: isDark ? '#827C8E' : '#9CA3AF',
     primaryColor,
+
+    selectedBg: isDark
+      ? 'rgba(112, 69, 245, 0.17)'
+      : '#EDE9FE',
+
+    selectedBorder: isDark ? '#C4B5FD' : '#A78BFA',
+
+    roleBg: isDark ? '#211F29' : '#F9FAFB',
+    roleBorder: isDark ? '#393543' : '#E5E7EB',
+    roleIconBg: isDark ? '#302D39' : '#9CA3AF',
   };
 
+  // PASOS
+  const [paso, setPaso] = useState(1);
+
+  // DATOS POR ROL
+  const [datosPorRol, setDatosPorRol] = useState({
+    usuario: {
+      tipoDocumento: '',
+      documento: '',
+      nombre: '',
+      email: '',
+      password: '',
+      confirmarPassword: '',
+      terminos: false,
+    },
+
+    fundacion: {
+      nombreFundacion: '',
+      representanteLegal: '',
+      telefono: '',
+      ciudadDireccion: '',
+      email: '',
+      password: '',
+      confirmarPassword: '',
+      terminos: false,
+    },
+  });
+
+  // FORMIK
   const formik = useFormik({
     initialValues: {
       rol: '',
@@ -295,45 +416,108 @@ export default function Register() {
       console.log('Datos del registro:', values);
 
       const nombreRegistro =
-        values.rol === 'fundacion' ? values.nombreFundacion : values.nombre;
+        values.rol === 'fundacion'
+          ? values.nombreFundacion
+          : values.nombre;
 
-      Alert.alert('Registro exitoso', `¡Bienvenido/a ${nombreRegistro}!`, [
-        {
-          text: 'Iniciar sesión',
-          onPress: () => {
-            router.replace('/login');
+      Alert.alert(
+        'Registro exitoso',
+        `¡Bienvenido/a ${nombreRegistro}!`,
+        [
+          {
+            text: 'Iniciar sesión',
+            onPress: () => router.replace('/login'),
           },
-        },
-      ]);
+        ]
+      );
     },
   });
 
+  const esUsuario = formik.values.rol === 'usuario';
+  const esFundacion = formik.values.rol === 'fundacion';
+
+  const errorRol = formik.touched.rol && formik.errors.rol;
+
+  const errorTipoDoc =
+    formik.touched.tipoDocumento && formik.errors.tipoDocumento;
+
+  const errorTerminos =
+    formik.touched.terminos && formik.errors.terminos;
+
+  const pickerItemColor =
+    Platform.OS === 'android' ? '#1E1B4B' : cardText;
+
+  // CAMBIAR ROL
   const cambiarRol = (value) => {
+    const rolActual = formik.values.rol;
+    const nuevoRol = rolActual === value ? '' : value;
+
+    const borradoresActualizados = {
+      ...datosPorRol,
+
+      ...(rolActual
+        ? {
+            [rolActual]: {
+              ...datosPorRol[rolActual],
+              ...formik.values,
+            },
+          }
+        : {}),
+    };
+
+    setDatosPorRol(borradoresActualizados);
+
+    const datosDestino = nuevoRol
+      ? borradoresActualizados[nuevoRol]
+      : {
+          tipoDocumento: '',
+          documento: '',
+          nombre: '',
+          nombreFundacion: '',
+          representanteLegal: '',
+          telefono: '',
+          ciudadDireccion: '',
+          email: '',
+          password: '',
+          confirmarPassword: '',
+          terminos: false,
+        };
+
     formik.setValues({
       ...formik.values,
-      rol: value,
-      tipoDocumento: '',
-      documento: '',
-      nombre: '',
-      nombreFundacion: '',
-      representanteLegal: '',
-      telefono: '',
-      ciudadDireccion: '',
+      rol: nuevoRol,
+      ...datosDestino,
     });
+
+    formik.setTouched({});
+    setPaso(1);
+  };
+
+  // CONTINUAR
+  const continuar = () => {
+    if (!formik.values.rol) {
+      formik.setFieldTouched('rol', true);
+      return;
+    }
+
+    setPaso(2);
     formik.setTouched({});
   };
 
-  const esFundacion = formik.values.rol === 'fundacion';
-  const errorRol = formik.touched.rol && formik.errors.rol;
-  const errorTipoDoc = formik.touched.tipoDocumento && formik.errors.tipoDocumento;
-  const errorTerminos = formik.touched.terminos && formik.errors.terminos;
+  // VOLVER
+  const volver = () => {
+    setPaso(1);
+    formik.setTouched({});
+  };
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: currentBg }]} edges={['top']}>
+    <SafeAreaView
+      style={[styles.safeArea, { backgroundColor: currentBg }]}
+      edges={['top', 'bottom']}
+    >
       <StatusBar
-        barStyle="light-content"
+        barStyle={isDark ? 'light-content' : 'dark-content'}
         backgroundColor={currentBg}
-        translucent={false}
       />
 
       <KeyboardAvoidingView
@@ -341,269 +525,473 @@ export default function Register() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
-          contentContainerStyle={styles.scroll}
+          contentContainerStyle={[
+            styles.scroll,
+            {
+              paddingHorizontal: isSmallScreen ? 8 : 14,
+              paddingTop: 10,
+              paddingBottom: Math.max(insets.bottom, 10),
+            },
+          ]}
           showsVerticalScrollIndicator={false}
           bounces={false}
           keyboardShouldPersistTaps="handled"
         >
-          {/* SECCIÓN SUPERIOR */}
-          <ImageBackground
-            source={require('../../assets/perrito.png')}
-            style={styles.topHeader}
-            imageStyle={styles.headerImage}
-            resizeMode="cover"
+          <View
+            style={[
+              styles.mainCard,
+              {
+                backgroundColor: cardBg,
+                width: '100%',
+                maxWidth: isTablet ? 540 : 520,
+                minHeight: Math.max(
+                  0,
+                  height - insets.top - insets.bottom - 20
+                ),
+              },
+            ]}
           >
-            <View style={styles.welcomeTextContainer}>
-              <Text style={styles.welcomeTitle}>
-                {esFundacion ? 'Únete a\nla causa.' : 'Únete a\nnuestra\ncomunidad.'}
-              </Text>
-              <Text style={styles.welcomeSubtitle}>
-                {esFundacion
-                  ? 'Tu fundación puede ayudar a cambiar la vida de muchos compañeros de cuatro patas'
-                  : 'Cada registro nos acerca a encontrar un hogar para quienes más lo necesitan.'}
-              </Text>
-            </View>
-          </ImageBackground>
+            {/* ENCABEZADO CON FOTOGRAFÍA */}
 
-          {/* CURVA SVG SEPARADORA */}
-          <View style={styles.svgContainer}>
-            <Svg height="50" width={width} viewBox={`0 0 ${width} 50`}>
-              <Path
-                d={`M 0 30 Q ${width * 0.4} 0, ${width * 0.75} 25 T ${width} 15 L ${width} 50 L 0 50 Z`}
-                fill={cardBg}
+            <ImageBackground
+              source={require('../../assets/perrito.png')}
+              style={[
+                styles.topHeader,
+                {
+                  height: headerHeight,
+                  paddingHorizontal: horizontalPadding,
+                },
+              ]}
+              imageStyle={styles.headerImage}
+              resizeMode="cover"
+            >
+              <LinearGradient
+                colors={[
+                  'rgba(10, 12, 18, 0.15)',
+                  'rgba(15, 17, 25, 0.60)',
+                  cardBg,
+                ]}
+                locations={[0, 0.55, 1]}
+                style={styles.headerGradient}
               />
-            </Svg>
-          </View>
 
-          {/* TARJETA DEL FORMULARIO */}
-          <View style={[styles.cardContainer, { backgroundColor: cardBg }]}>
-            <Text style={[styles.title, { color: cardText }]}>
-              {esFundacion ? 'Registrar fundación' : 'Crear cuenta'}
-            </Text>
+              {/* LOGO Y PASO */}
 
-            {/* ROL (TARJETAS) */}
-            <View style={styles.group}>
-              <Text style={[styles.label, { color: cardSubtext }]}>Soy:</Text>
+              <View style={styles.headerTop}>
+                
 
-              <View style={styles.roleRow}>
-                <RoleCard
-                  tema={tema}
-                  icon="paw"
-                  title="Usuario"
-                  subtitle="Adoptar y reportar"
-                  selected={formik.values.rol === 'usuario'}
-                  onPress={() => cambiarRol('usuario')}
-                />
-
-                <RoleCard
-                  tema={tema}
-                  icon="home"
-                  title="Fundación"
-                  subtitle="Gestionar mascotas"
-                  selected={formik.values.rol === 'fundacion'}
-                  onPress={() => cambiarRol('fundacion')}
-                />
+                <View style={styles.stepBadge}>
+                  <Text style={styles.stepText}>
+                    Paso {paso} de 2
+                  </Text>
+                </View>
               </View>
 
-              {errorRol && <Text style={styles.error}>{formik.errors.rol}</Text>}
-            </View>
+              {/* TEXTO DE BIENVENIDA */}
 
-            {/* CAMPOS DE USUARIO */}
-            {formik.values.rol === 'usuario' && (
-              <>
-                <View style={styles.group}>
-                  <Text style={[styles.label, { color: cardSubtext }]}>Tipo de documento</Text>
+              <View style={styles.welcomeTextContainer}>
+                <Text
+                  style={[
+                    styles.welcomeTitle,
+                    {
+                      fontSize: isSmallScreen ? 23 : isTablet ? 30 : 27,
+                    },
+                  ]}
+                >
+                  {esFundacion
+                    ? 'Únete a la causa.'
+                    : 'Únete a nuestra comunidad.'}
+                </Text>
 
-                  <View
-                    style={[
-                      styles.pickerContainer,
-                      { backgroundColor: inputBg, borderColor: inputBorder },
-                      errorTipoDoc && styles.inputError,
-                    ]}
-                  >
-                    <Ionicons
-                      name="card-outline"
-                      size={20}
-                      color={primaryColor}
-                      style={styles.pickerIcon}
+                <Text style={styles.welcomeSubtitle}>
+                  Cada registro nos acerca a encontrar un hogar para quienes más lo necesitan.
+                </Text>
+              </View>
+            </ImageBackground>
+
+            {/* CONTENIDO DEL FORMULARIO */}
+
+            <View
+              style={[
+                styles.cardContainer,
+                {
+                  paddingHorizontal: horizontalPadding,
+                },
+              ]}
+            >
+              {/* PASO 1 */}
+
+              {paso === 1 && (
+                <>
+                  <Text style={[styles.title, { color: cardText }]}>
+                    Crear cuenta
+                  </Text>
+
+                  <Text style={[styles.description, { color: cardSubtext }]}>
+                    Elige cómo quieres participar para adaptar tu registro.
+                  </Text>
+
+                  <View style={styles.roleList}>
+                    <RoleCard
+                      tema={tema}
+                      icon="paw"
+                      title="Usuario"
+                      tag="Adoptar y reportar"
+                      subtitle="Explora mascotas en adopción, guarda favoritas y reporta animales que necesiten ayuda."
+                      selected={esUsuario}
+                      onPress={() => cambiarRol('usuario')}
                     />
 
-                    <Picker
-                      selectedValue={formik.values.tipoDocumento}
-                      onValueChange={(value) =>
-                        formik.setFieldValue('tipoDocumento', value)
-                      }
-                      onBlur={() => formik.setFieldTouched('tipoDocumento', true)}
-                      style={[styles.picker, { color: cardText, backgroundColor: inputBg }]}
-                      dropdownIconColor={primaryColor}
-                    >
-                      <Picker.Item label="Seleccionar tipo" value="" color={cardSubtext} />
-                      <Picker.Item label="Cédula de ciudadanía" value="cedula_ciudadania" color={cardText} />
-                      <Picker.Item label="Cédula de extranjería" value="cedula_extranjeria" color={cardText} />
-                      <Picker.Item label="PEP" value="pep" color={cardText} />
-                      <Picker.Item label="Permiso por Protección Temporal" value="ppt" color={cardText} />
-                    </Picker>
+                    <RoleCard
+                      tema={tema}
+                      icon="business"
+                      title="Fundación"
+                      tag="Gestionar mascotas"
+                      subtitle="Publica perfiles de rescate, administra solicitudes de adopción y coordina hogares."
+                      selected={esFundacion}
+                      onPress={() => cambiarRol('fundacion')}
+                    />
                   </View>
 
-                  {errorTipoDoc && (
-                    <Text style={styles.error}>{formik.errors.tipoDocumento}</Text>
+                  {errorRol && (
+                    <Text style={styles.error}>
+                      {formik.errors.rol}
+                    </Text>
                   )}
-                </View>
 
-                <Field
-                  formik={formik}
-                  tema={tema}
-                  name="documento"
-                  label="Número de documento"
-                  icon="id-card-outline"
-                  placeholder="Ingresar número de documento"
-                  keyboardType="numeric"
-                  maxLength={15}
-                />
+                  <TouchableOpacity
+                    style={[
+                      styles.continueButton,
+                      { backgroundColor: primaryColor },
+                    ]}
+                    onPress={continuar}
+                    activeOpacity={0.85}
+                  >
+                    <Text style={styles.continueButtonText}>
+                      Continuar como {esFundacion ? 'Fundación' : 'Usuario'}
+                    </Text>
 
-                <Field
-                  formik={formik}
-                  tema={tema}
-                  name="nombre"
-                  label="Nombre de usuario"
-                  icon="person-outline"
-                  placeholder="Nombre y apellidos"
-                  autoCapitalize="words"
-                />
-              </>
-            )}
+                    <Ionicons
+                      name="arrow-forward"
+                      size={19}
+                      color="#FFFFFF"
+                    />
+                  </TouchableOpacity>
 
-            {/* CAMPOS DE FUNDACIÓN */}
-            {esFundacion && (
-              <>
-                <Field
-                  formik={formik}
-                  tema={tema}
-                  name="nombreFundacion"
-                  label="Nombre de la fundación"
-                  icon="business-outline"
-                  placeholder="Ej: Huellitas, Compañeros de cuatro patas"
-                  autoCapitalize="words"
-                />
+                  <Text style={[styles.helperText, { color: cardSubtext }]}>
+                    Podrás completar los datos de tu perfil en el siguiente paso.
+                  </Text>
+                </>
+              )}
 
-                <Field
-                  formik={formik}
-                  tema={tema}
-                  name="representanteLegal"
-                  label="Representante legal"
-                  icon="person-outline"
-                  placeholder="Nombre y Apellido del representante legal"
-                  autoCapitalize="words"
-                />
+              {/* PASO 2 */}
 
-                <Field
-                  formik={formik}
-                  tema={tema}
-                  name="telefono"
-                  label="Teléfono de contacto"
-                  icon="call-outline"
-                  placeholder="Número de teléfono"
-                  keyboardType="phone-pad"
-                  maxLength={15}
-                />
+              {paso === 2 && (
+                <>
+                  <TouchableOpacity
+                    onPress={volver}
+                    style={styles.backButton}
+                  >
+                    <Ionicons
+                      name="arrow-back"
+                      size={17}
+                      color={primaryColor}
+                    />
 
-                <Field
-                  formik={formik}
-                  tema={tema}
-                  name="ciudadDireccion"
-                  label="Ciudad / Dirección"
-                  icon="location-outline"
-                  placeholder="Ciudad y dirección"
-                  autoCapitalize="words"
-                />
-              </>
-            )}
+                    <Text
+                      style={[
+                        styles.backButtonText,
+                        { color: primaryColor },
+                      ]}
+                    >
+                      Volver a elegir tipo de cuenta
+                    </Text>
+                  </TouchableOpacity>
 
-            {/* CAMPOS COMUNES */}
-            <Field
-              formik={formik}
-              tema={tema}
-              name="email"
-              label="Correo electrónico"
-              icon="mail-outline"
-              placeholder="Ingresa tu correo"
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
-            />
+                  <Text style={[styles.title, { color: cardText }]}>
+                    {esFundacion ? 'Registrar fundación' : 'Tus datos'}
+                  </Text>
 
-            <PasswordField
-              formik={formik}
-              tema={tema}
-              name="password"
-              label="Contraseña"
-              placeholder="Ingresar contraseña"
-            />
+                  <Text style={[styles.description, { color: cardSubtext }]}>
+                    Completa la información para crear tu cuenta.
+                  </Text>
 
-            <PasswordField
-              formik={formik}
-              tema={tema}
-              name="confirmarPassword"
-              label="Confirmar contraseña"
-              placeholder="Repetir contraseña"
-            />
+                  {/* CAMPOS DE USUARIO */}
 
-            {/* TÉRMINOS Y CONDICIONES */}
-            <TouchableOpacity
-              style={styles.remember}
-              onPress={() => {
-                formik.setFieldValue('terminos', !formik.values.terminos);
-                formik.setFieldTouched('terminos', true, false);
-              }}
-              activeOpacity={0.7}
-            >
+                  {esUsuario && (
+                    <>
+                      <View style={styles.group}>
+                        <Text style={[styles.label, { color: cardSubtext }]}>
+                          Tipo de documento
+                        </Text>
+
+                        <View
+                          style={[
+                            styles.pickerContainer,
+                            {
+                              backgroundColor: inputBg,
+                              borderColor: errorTipoDoc
+                                ? '#EF4444'
+                                : inputBorder,
+                            },
+                          ]}
+                        >
+                          <Ionicons
+                            name="id-card-outline"
+                            size={20}
+                            color={cardSubtext}
+                            style={styles.pickerIcon}
+                          />
+
+                          <Picker
+                            selectedValue={formik.values.tipoDocumento}
+                            onValueChange={(value) =>
+                              formik.setFieldValue('tipoDocumento', value)
+                            }
+                            onBlur={() =>
+                              formik.setFieldTouched('tipoDocumento', true)
+                            }
+                            style={[styles.picker, { color: cardText }]}
+                            dropdownIconColor={primaryColor}
+                          >
+                            <Picker.Item
+                              label="Seleccionar tipo"
+                              value=""
+                              color="#6B7280"
+                            />
+
+                            <Picker.Item
+                              label="Cédula de ciudadanía"
+                              value="cedula_ciudadania"
+                              color={pickerItemColor}
+                            />
+
+                            <Picker.Item
+                              label="Cédula de extranjería"
+                              value="cedula_extranjeria"
+                              color={pickerItemColor}
+                            />
+
+                            <Picker.Item
+                              label="PEP"
+                              value="pep"
+                              color={pickerItemColor}
+                            />
+
+                            <Picker.Item
+                              label="Permiso por Protección Temporal"
+                              value="ppt"
+                              color={pickerItemColor}
+                            />
+                          </Picker>
+                        </View>
+
+                        {errorTipoDoc && (
+                          <Text style={styles.error}>
+                            {formik.errors.tipoDocumento}
+                          </Text>
+                        )}
+                      </View>
+
+                      <Field
+                        formik={formik}
+                        tema={tema}
+                        name="documento"
+                        label="Número de documento"
+                        icon="keypad-outline"
+                        placeholder="Ingresar número de documento"
+                        keyboardType="numeric"
+                        maxLength={15}
+                      />
+
+                      <Field
+                        formik={formik}
+                        tema={tema}
+                        name="nombre"
+                        label="Nombre de usuario"
+                        icon="person-outline"
+                        placeholder="Nombre y apellidos"
+                        autoCapitalize="words"
+                      />
+                    </>
+                  )}
+
+                  {/* CAMPOS DE FUNDACIÓN */}
+
+                  {esFundacion && (
+                    <>
+                      <Field
+                        formik={formik}
+                        tema={tema}
+                        name="nombreFundacion"
+                        label="Nombre de la fundación"
+                        icon="business-outline"
+                        placeholder="Ej: Huellitas"
+                        autoCapitalize="words"
+                      />
+
+                      <Field
+                        formik={formik}
+                        tema={tema}
+                        name="representanteLegal"
+                        label="Representante legal"
+                        icon="person-outline"
+                        placeholder="Nombre y apellido del representante legal"
+                        autoCapitalize="words"
+                      />
+
+                      <Field
+                        formik={formik}
+                        tema={tema}
+                        name="telefono"
+                        label="Teléfono de contacto"
+                        icon="call-outline"
+                        placeholder="Número de teléfono"
+                        keyboardType="phone-pad"
+                        maxLength={15}
+                      />
+
+                      <Field
+                        formik={formik}
+                        tema={tema}
+                        name="ciudadDireccion"
+                        label="Ciudad / Dirección"
+                        icon="location-outline"
+                        placeholder="Ciudad y dirección"
+                        autoCapitalize="words"
+                      />
+                    </>
+                  )}
+
+                  {/* CAMPOS COMUNES */}
+
+                  <Field
+                    formik={formik}
+                    tema={tema}
+                    name="email"
+                    label="Correo electrónico"
+                    icon="at-outline"
+                    placeholder="Ingresa tu correo"
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                  />
+
+                  <PasswordField
+                    formik={formik}
+                    tema={tema}
+                    name="password"
+                    label="Contraseña"
+                    placeholder="Ingresar contraseña"
+                  />
+
+                  <PasswordField
+                    formik={formik}
+                    tema={tema}
+                    name="confirmarPassword"
+                    label="Confirmar contraseña"
+                    placeholder="Repetir contraseña"
+                  />
+
+                  {/* TÉRMINOS Y CONDICIONES */}
+
+                  <TouchableOpacity
+                    style={styles.termsRow}
+                    onPress={() => {
+                      formik.setFieldValue(
+                        'terminos',
+                        !formik.values.terminos
+                      );
+
+                      formik.setFieldTouched('terminos', true, false);
+                    }}
+                    activeOpacity={0.7}
+                  >
+                    <View
+                      style={[
+                        styles.checkbox,
+                        { borderColor: inputBorder },
+
+                        formik.values.terminos && {
+                          backgroundColor: primaryColor,
+                          borderColor: primaryColor,
+                        },
+
+                        errorTerminos && styles.inputError,
+                      ]}
+                    >
+                      {formik.values.terminos && (
+                        <Ionicons
+                          name="checkmark"
+                          size={14}
+                          color="#FFFFFF"
+                        />
+                      )}
+                    </View>
+
+                    <Text style={[styles.termsText, { color: cardSubtext }]}>
+                      Acepto los{' '}
+                      <Text style={{ color: primaryColor, fontWeight: '600' }}>
+                        términos de servicio
+                      </Text>
+                      {' '}y la{' '}
+                      <Text style={{ color: primaryColor, fontWeight: '600' }}>
+                        política de privacidad
+                      </Text>
+                      .
+                    </Text>
+                  </TouchableOpacity>
+
+                  {errorTerminos && (
+                    <Text style={styles.error}>
+                      {formik.errors.terminos}
+                    </Text>
+                  )}
+
+                  {/* BOTÓN CREAR CUENTA */}
+
+                  <TouchableOpacity
+                    style={[
+                      styles.continueButton,
+                      { backgroundColor: primaryColor },
+                    ]}
+                    onPress={formik.handleSubmit}
+                    activeOpacity={0.85}
+                    disabled={formik.isSubmitting}
+                  >
+                    <Text style={styles.continueButtonText}>
+                      Crear cuenta
+                    </Text>
+
+                    <Ionicons name="paw" size={19} color="#FFFFFF" />
+                  </TouchableOpacity>
+                </>
+              )}
+
+              {/* FOOTER */}
+
               <View
                 style={[
-                  styles.checkbox,
-                  { borderColor: inputBorder },
-                  formik.values.terminos && { backgroundColor: primaryColor, borderColor: primaryColor },
-                  errorTerminos && styles.inputError,
+                  styles.divider,
+                  {
+                    backgroundColor: isDark ? '#393543' : '#E5E7EB',
+                  },
                 ]}
-              >
-                {formik.values.terminos && (
-                  <Ionicons name="checkmark" size={14} color="#FFFFFF" />
-                )}
+              />
+
+              <View style={styles.footer}>
+                <Text style={[styles.footerText, { color: cardSubtext }]}>
+                  ¿Ya tienes una cuenta?
+                </Text>
+
+                <TouchableOpacity onPress={() => router.push('/login')}>
+                  <Text
+                    style={[styles.footerLink, { color: primaryColor }]}
+                  >
+                    Inicia sesión
+                  </Text>
+                </TouchableOpacity>
               </View>
-
-              <Text style={[styles.rememberText, { color: cardSubtext }]}>
-                Acepto los{' '}
-                <Text style={[styles.footerLink, { color: primaryColor }]}>términos de servicio</Text> y la{' '}
-                <Text style={[styles.footerLink, { color: primaryColor }]}>política de privacidad</Text>.
-              </Text>
-            </TouchableOpacity>
-
-            {errorTerminos && (
-              <Text style={[styles.error, styles.errorTerminos]}>
-                {formik.errors.terminos}
-              </Text>
-            )}
-
-            {/* BOTÓN PARA CREAR CUENTA */}
-            <TouchableOpacity
-              style={[styles.registerButton, { backgroundColor: primaryColor }]}
-              onPress={formik.handleSubmit}
-              activeOpacity={0.85}
-              disabled={formik.isSubmitting}
-            >
-              <Ionicons name="paw" size={20} color="#FFFFFF" />
-              <Text style={styles.registerButtonText}>
-                {formik.isSubmitting ? 'Registrando...' : 'Crear Cuenta'}
-              </Text>
-            </TouchableOpacity>
-
-            <View style={[styles.divider, { backgroundColor: isDark ? '#334155' : '#F3F4F6' }]} />
-
-            {/* FOOTER */}
-            <View style={styles.footer}>
-              <Text style={[styles.footerText, { color: cardSubtext }]}>¿Ya tienes una cuenta?</Text>
-              <TouchableOpacity onPress={() => router.push('/login')}>
-                <Text style={[styles.footerLink, { color: primaryColor }]}>Inicia sesión</Text>
-              </TouchableOpacity>
             </View>
           </View>
         </ScrollView>
