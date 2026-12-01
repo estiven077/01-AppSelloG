@@ -1,3 +1,5 @@
+// Archivo: app/(tabs)/Perfil.jsx
+
 import React, { useState, useContext, useEffect } from "react";
 import {
   View,

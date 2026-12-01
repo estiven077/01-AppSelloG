@@ -1,3 +1,5 @@
+// Archivo: app/drawer/settings.jsx
+
 import React, { useState } from "react";
 import {
   View,

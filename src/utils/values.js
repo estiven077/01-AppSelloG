@@ -1,3 +1,5 @@
+// Archivo: src/utils/values.js
+
 /** Normaliza booleanos que Laravel/PHP puede enviar como 0/1, true/false o '0'/'1'. */
 export const bool = (value) => value === true || value === 1 || value === '1';
 

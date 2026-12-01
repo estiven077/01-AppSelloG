@@ -1,3 +1,5 @@
+// Archivo: src/api/endpoints/foundation.js
+
 import apiClient from '../client';
 import { appendPhoto } from '../../utils/files';
 import { boolToNumber, compact } from '../../utils/values';

@@ -1,3 +1,5 @@
+// Archivo: app/(tabs)/Adopcion.jsx
+
 import React, { useState, useMemo } from 'react';
 import {
   View,

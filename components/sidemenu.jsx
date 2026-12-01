@@ -1,3 +1,5 @@
+// Archivo: components/sidemenu.jsx
+
 import React from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Modal, Share, Alert } from "react-native";
 import { Ionicons } from "@expo/vector-icons";

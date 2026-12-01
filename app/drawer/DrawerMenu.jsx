@@ -1,3 +1,5 @@
+// Archivo: app/drawer/DrawerMenu.jsx
+
 import React, { useState, useEffect } from "react";
 import {
   View,

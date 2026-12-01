@@ -1,3 +1,5 @@
+// Archivo: app/drawer/SobreNosotros.jsx
+
 import React from "react";
 import {
   View,

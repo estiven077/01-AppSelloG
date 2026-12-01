@@ -1,3 +1,5 @@
+// Archivo: src/utils/files.js
+
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 

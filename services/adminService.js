@@ -1,3 +1,5 @@
+// Archivo: services/adminService.js
+
 import { apiRequest } from './api';
 // Puedes agregar después las demás funciones para verificar fundaciones, asignar denuncias, consultar mascotas y actualizar la configuración
 

@@ -1,3 +1,5 @@
+// Archivo: styles/auth/Registrer.js
+
 
 import { StyleSheet } from 'react-native';
 

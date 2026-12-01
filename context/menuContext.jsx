@@ -1,3 +1,5 @@
+// Archivo: context/menuContext.jsx
+
 import React, { createContext, useContext, useState } from "react";
 
 const MenuContext = createContext(null);

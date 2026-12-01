@@ -1,3 +1,5 @@
+// Archivo: services/api.js
+
 // Importamos la URL de la API
 import { API_URL } from '../config/api';
 

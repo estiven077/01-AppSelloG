@@ -1,3 +1,5 @@
+// Archivo: src/api/client.js
+
 import axios from 'axios';
 
 import { readToken, useSessionStore } from '../store/session';

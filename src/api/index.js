@@ -1,3 +1,5 @@
+// Archivo: src/api/index.js
+
 export { default as apiClient, API_BASE_URL, normalizeApiError, getErrorMessage } from './client';
 
 export * from './auth';
