@@ -1,3 +1,5 @@
+// Archivo: src/api/endpoints/public.js
+
 import apiClient from '../client';
 import { appendEvidencias } from '../../utils/files';
 import { boolToNumber, compact, toNumberOrUndefined } from '../../utils/values';

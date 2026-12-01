@@ -1,3 +1,5 @@
+// Archivo: src/api/auth.js
+
 import apiClient from './client';
 import { appendEvidencias, appendPhoto } from '../utils/files';
 import { compact } from '../utils/values';

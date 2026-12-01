@@ -1,3 +1,5 @@
+// Archivo: src/hooks/useDenunciations.js
+
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {

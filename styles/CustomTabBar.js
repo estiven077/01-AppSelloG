@@ -1,3 +1,5 @@
+// Archivo: styles/CustomTabBar.js
+
 import { StyleSheet, Dimensions, Platform } from "react-native";
 
 const { width } = Dimensions.get("window");

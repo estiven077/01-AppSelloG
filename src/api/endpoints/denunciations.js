@@ -1,3 +1,5 @@
+// Archivo: src/api/endpoints/denunciations.js
+
 import apiClient from '../client';
 
 /** GET /denunciations/mine */

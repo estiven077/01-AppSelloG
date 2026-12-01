@@ -1,3 +1,5 @@
+// Archivo: src/api/endpoints/civil.js
+
 import apiClient from '../client';
 import { boolToNumber, compact } from '../../utils/values';
 

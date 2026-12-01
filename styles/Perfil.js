@@ -1,3 +1,5 @@
+// Archivo: styles/Perfil.js
+
 import { StyleSheet, Platform, StatusBar } from "react-native";
 
 const styles = StyleSheet.create({

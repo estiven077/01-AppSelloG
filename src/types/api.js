@@ -1,3 +1,5 @@
+// Archivo: src/types/api.js
+
 /**
  * Contrato de la API Sello Guardián.
  *

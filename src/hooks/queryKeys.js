@@ -1,3 +1,5 @@
+// Archivo: src/hooks/queryKeys.js
+
 export const queryKeys = {
   me: ['me'],
   emergencyPhone: ['settings', 'emergency-phone'],

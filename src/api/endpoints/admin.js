@@ -1,3 +1,5 @@
+// Archivo: src/api/endpoints/admin.js
+
 import apiClient from '../client';
 import { boolToNumber, compact } from '../../utils/values';
 

@@ -1,3 +1,5 @@
+// Archivo: app/(fundacion-tabs)/_layout.jsx
+
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 

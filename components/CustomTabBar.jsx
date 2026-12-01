@@ -1,3 +1,5 @@
+// Archivo: components/CustomTabBar.jsx
+
 import React, { useEffect } from "react";
 import { View, TouchableOpacity } from "react-native";
 import { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";

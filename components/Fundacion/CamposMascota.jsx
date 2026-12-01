@@ -1,3 +1,5 @@
+// Archivo: components/Fundacion/CamposMascota.jsx
+
 import React, { useState } from "react";
 import {
   View,

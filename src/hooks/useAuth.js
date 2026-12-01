@@ -1,3 +1,5 @@
+// Archivo: src/hooks/useAuth.js
+
 import { useCallback, useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 

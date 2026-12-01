@@ -1,3 +1,5 @@
+// Archivo: styles/Footer.js
+
 
 import { StyleSheet } from "react-native";
 

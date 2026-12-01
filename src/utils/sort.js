@@ -1,3 +1,5 @@
+// Archivo: src/utils/sort.js
+
 const asTime = (value) => {
   if (!value) return 0;
   const time = Date.parse(value);

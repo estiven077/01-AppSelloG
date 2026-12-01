@@ -1,3 +1,5 @@
+// Archivo: app/(auth)/register.jsx
+
 
 import React, { useState } from 'react';
 

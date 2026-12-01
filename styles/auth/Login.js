@@ -1,3 +1,5 @@
+// Archivo: styles/auth/Login.js
+
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({

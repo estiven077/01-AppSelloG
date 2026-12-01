@@ -1,3 +1,5 @@
+// Archivo: styles/Favoritos.js
+
 import { StyleSheet, Platform, StatusBar } from "react-native";
 
 export const createStyles = (colors, theme) => {

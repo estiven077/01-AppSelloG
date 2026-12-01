@@ -1,3 +1,5 @@
+// Archivo: styles/Home.js
+
 import { StyleSheet, Platform, Dimensions, StatusBar } from "react-native";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");

@@ -1,3 +1,5 @@
+// Archivo: services/denunciationService.js
+
 import { apiRequest } from './api';
 
 // Consultar denuncias publicas

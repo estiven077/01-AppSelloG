@@ -1,3 +1,5 @@
+// Archivo: app/(tabs)/Favoritos.jsx
+
 import React, { useState, useEffect } from "react";
 import {
   View,

@@ -1,3 +1,5 @@
+// Archivo: services/authService.js
+
 import { apiRequest } from './api';
 
 // Iniciar sesion

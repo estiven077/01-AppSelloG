@@ -1,3 +1,5 @@
+// Archivo: context/AuthContext.jsx
+
 import { createContext, useContext, useState, useEffect } from "react";
 import * as SecureStore from "expo-secure-store";
 import AsyncStorage from "@react-native-async-storage/async-storage";

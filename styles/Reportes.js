@@ -1,3 +1,5 @@
+// Archivo: styles/Reportes.js
+
 import { Platform, StatusBar, StyleSheet } from "react-native";
 
 // Se mantiene exportado por si otra pantalla lo importa
