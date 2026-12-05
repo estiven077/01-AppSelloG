@@ -1,48 +1,108 @@
-// COMPONENTE del módulo auth: tarjeta para elegir el rol (Usuario / Fundación) en el registro.
-import React from 'react';
-import { Text, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import styles from '../styles/RoleCard';
+// Archivo: src/modules/auth/components/RoleCard.jsx
 
-export default function RoleCard({ tema, icon, title, subtitle, selected, onPress }) {
+import React from 'react';
+import { View, Text, TouchableOpacity } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import styles from '../styles/Register';
+
+export default function RoleCard({
+  tema,
+  icon,
+  title,
+  tag,
+  subtitle,
+  selected,
+  onPress,
+}) {
+  const cardBackgroundColor = selected
+    ? tema?.selectedBg || 'rgba(124, 58, 237, 0.22)'
+    : tema?.roleBg || '#0B1120';
+
+  const cardBorderColor = selected
+    ? tema?.selectedBorder || '#C4B5FD'
+    : tema?.roleBorder || '#334155';
+
+  // Contraste garantizado para el título al seleccionar
+  const titleColor = selected
+    ? '#FFFFFF'
+    : tema?.cardText || '#F8FAFC';
+
+  const subtitleColor = selected
+    ? '#E2E8F0'
+    : tema?.cardSubtext || '#C4B5FD';
+
   return (
     <TouchableOpacity
       style={[
         styles.roleCard,
         {
-          backgroundColor: tema.isDark ? '#172033' : '#F9FAFB',
-          borderColor: tema.inputBorder,
+          backgroundColor: cardBackgroundColor,
+          borderColor: cardBorderColor,
         },
-        selected && {
-          backgroundColor: tema.isDark ? 'rgba(139, 92, 246, 0.15)' : '#EDE9FE',
-          borderColor: tema.primaryColor,
-        },
+        selected && styles.selectedRole,
       ]}
       onPress={onPress}
       activeOpacity={0.8}
     >
-      <Ionicons
-        name={icon}
-        size={28}
-        color={selected ? tema.primaryColor : tema.cardSubtext}
-      />
-      <Text
+      <View
         style={[
-          styles.roleTitle,
-          { color: tema.cardSubtext },
-          selected && { color: tema.cardText },
+          styles.roleIcon,
+          {
+            backgroundColor: selected
+              ? tema?.primaryColor || '#7C3AED'
+              : tema?.roleIconBg || '#334155',
+          },
         ]}
       >
-        {title}
-      </Text>
-      <Text
+        <Ionicons name={icon} size={20} color="#FFFFFF" />
+      </View>
+
+      <View style={styles.roleInfo}>
+        <View style={styles.roleHeading}>
+          <Text
+            style={[
+              styles.roleTitle,
+              { color: titleColor },
+              selected && styles.selectedRoleTitle,
+            ]}
+          >
+            {title}
+          </Text>
+
+          {tag && (
+            <View style={styles.roleTag}>
+              <Text style={styles.roleTagText}>{tag}</Text>
+            </View>
+          )}
+        </View>
+
+        <Text
+          style={[
+            styles.roleSubtitle,
+            { color: subtitleColor },
+          ]}
+        >
+          {subtitle}
+        </Text>
+      </View>
+
+      <View
         style={[
-          styles.roleSubtitle,
-          { color: tema.isDark ? '#94a3b8' : '#9CA3AF' },
+          styles.radioOuter,
+          {
+            borderColor: selected
+              ? tema?.primaryColor || '#7C3AED'
+              : '#64748B',
+            backgroundColor: selected
+              ? tema?.primaryColor || '#7C3AED'
+              : 'transparent',
+          },
         ]}
       >
-        {subtitle}
-      </Text>
+        {selected && (
+          <Ionicons name="checkmark" size={13} color="#FFFFFF" />
+        )}
+      </View>
     </TouchableOpacity>
   );
 }
