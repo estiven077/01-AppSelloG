@@ -1,4 +1,4 @@
-// Archivo: styles/Adopcion.js
+// Archivo: styles/Adopcion..js
 
 import { StyleSheet } from 'react-native';
 
