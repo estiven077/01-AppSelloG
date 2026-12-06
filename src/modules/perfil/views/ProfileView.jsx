@@ -24,7 +24,7 @@ import {
 import * as ImagePicker from "expo-image-picker";
 
 import { UserContext } from "../hooks/ProfileContext";
-import { useTheme } from "@/shared/hooks/ThemeContext"; // Importamos el hook de temas
+import { useTheme } from "@/shared/context/ThemeContext";
 import styles from "./ProfileView.styles";   // Importamos los estilos del perfil
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
